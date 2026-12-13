@@ -135,40 +135,35 @@ details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
 @media(max-width:365px){:lang(en) .choice{font-size:12px;padding-inline:9px}.choice{font-size:13px;padding-inline:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 
-.platforms{--gutter:clamp(22px,3vw,34px);--disc:clamp(110px,15vw,132px);display:flex;align-items:center;justify-content:center;gap:var(--gutter);margin:clamp(36px,5.2vw,66px) auto 0}
+.platforms{--disc:clamp(110px,15vw,132px);display:flex;align-items:center;justify-content:center;gap:clamp(22px,3vw,34px);margin:clamp(36px,5.2vw,66px) auto 0}
 .platform{width:var(--disc);height:var(--disc);border-radius:50%;background:var(--mist);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--disc)*.065);font-weight:530;font-size:clamp(14px,1.5vw,16px);line-height:1.2;letter-spacing:-.015em;transition:transform .18s ease,background .2s ease}
 .platform svg{width:calc(var(--disc)*.288);height:calc(var(--disc)*.288);stroke:none;fill:currentColor}
 
 @media(hover:hover){#macPlatform:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--mist),currentColor 4%)}}
 .platform:active{transform:scale(.97)}
 
-/* Grow from a fixed center so the Mac link and the rest of the page stay put. */
-.win-picker{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex:none;width:var(--disc);height:var(--disc);--ease:cubic-bezier(.22,.8,.28,1)}
-#winPlatform{transition:opacity .14s,transform .22s var(--ease)}
-.editions{position:absolute;inset:0;display:flex;gap:0;opacity:0;pointer-events:none;transition:inset .32s var(--ease),gap .28s var(--ease),opacity .14s}
-.edition{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:var(--mist);color:var(--ink);font-size:clamp(14px,1.5vw,16px);font-weight:610;letter-spacing:-.015em;transition:background .16s,color .16s,border-radius .3s var(--ease)}
-.edition:first-child{border-radius:var(--disc) 0 0 var(--disc);padding-left:calc(var(--disc)*.08)}
-.edition:last-child{border-radius:0 var(--disc) var(--disc) 0;padding-right:calc(var(--disc)*.08)}
-.edition svg{width:1.5em;height:1.5em;stroke-width:1.85}
-.edition>*{opacity:0;transform:scale(.85);transition:opacity .12s,transform .24s var(--ease)}
-.win-picker.open #winPlatform{opacity:0;transform:scale(.84);pointer-events:none}
-.win-picker.open .editions{inset:0 calc(8px - var(--gutter));gap:4px;opacity:1;pointer-events:auto}
-.win-picker.open .edition:first-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
-.win-picker.open .edition:last-child{border-top-left-radius:14px;border-bottom-left-radius:14px}
-.win-picker.open .edition>*{opacity:1;transform:none;transition-delay:.05s}
-@media(hover:hover){.edition:hover{color:var(--paper);background:var(--ink)}}
-.edition:focus-visible,.edition:active{color:var(--paper);background:var(--ink)}
-.edition:focus-visible{outline-color:var(--ink);outline-offset:2px}
-.win-picker.open .edition:active svg{transform:translateY(2px);transition-delay:0s}
-@media(max-width:365px){.edition{font-size:13px}}
-@media(max-width:290px){.edition{font-size:11px}}
+/* Clip both download targets to the original Windows disc. */
+.win-picker{position:relative;flex:none;width:var(--disc);height:var(--disc);border-radius:50%;background:var(--mist);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#winPlatform{background:none;transition:opacity .14s,transform .2s}
+.editions{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;border-radius:inherit;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .18s}
+.editions::after{content:"";position:absolute;left:50%;top:26%;height:48%;width:1px;transform:translateX(-50%);background:currentColor;opacity:.15;pointer-events:none}
+.edition{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink);font-size:calc(var(--disc)*.112);line-height:1.2;font-weight:600;letter-spacing:-.02em;transition:background .18s,color .18s}
+.edition svg{width:1.45em;height:1.45em;stroke-width:1.85}
+.edition>*{transform:translateX(4px);transition:transform .24s cubic-bezier(.22,.8,.28,1)}
+.edition:last-child>*{transform:translateX(-4px)}
+.win-picker.open #winPlatform{opacity:0;transform:scale(.9);pointer-events:none}
+.win-picker.open .editions{opacity:1;pointer-events:auto}
+.win-picker.open .edition>*{transform:none}
+@media(hover:hover){.editions:not(:has(:focus-visible)) .edition:hover{color:var(--paper);background:var(--ink)}}
+.edition:focus-visible,.edition:active{color:var(--paper);background:var(--ink);outline:none}
+.win-picker:has(.edition:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+.win-picker.open .edition:active svg{transform:translateY(2px)}
 
-.download-note{font-size:13px;color:var(--dim);text-align:center;line-height:1.6;margin:14px auto 0}.download-note a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;margin-left:10px}
 #help{margin-top:clamp(44px,5.5vw,78px)}
 @media(max-width:470px){
- .platforms{--disc:clamp(94px,27.5vw,110px);--gutter:22px;margin-top:30px}
+ .platforms{--disc:clamp(94px,27.5vw,110px);gap:22px;margin-top:30px}
 }
-@media(max-width:290px){.platforms{--disc:82px;--gutter:16px}.platform{font-size:12px}}
+@media(max-width:290px){.platforms{--disc:88px;gap:12px}.platform{font-size:12px}}
 </style>
 </head>
 <body>
@@ -216,7 +211,6 @@ details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
   </div>
  </div>
 </nav>
-<p class="download-note" id="downloadNote" role="status" hidden><span id="packageInfo"></span><a id="winAlternate" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.0-preview/Flick-win-arm64.zip" download="Flick-win-arm64.zip" hidden>ARM64</a></p>
 <section id="help" aria-labelledby="faq">
  <h2 id="faq"></h2>
  <div id="answers"></div>
@@ -231,13 +225,10 @@ details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
 "use strict";
 
 const winButton=document.getElementById("winPlatform");
-const winNote=document.getElementById("downloadNote");
-const winAlternate=document.getElementById("winAlternate");
-const winInfo=document.getElementById("packageInfo");
 const picker=document.getElementById("winPicker");
 const editions=Array.from(picker.querySelectorAll(".edition"));
 const winPackages=Object.fromEntries(editions.map(link=>[link.dataset.arch,link.getAttribute("href")]));
-let winArch="x64", winDetected=false, winReady=false, winRequested=false;
+let winReady=false, winRequested=false;
 
 // Static hosting needs no custom headers. Only read CPU hints on Windows.
 // Missing or withheld hints fall back to the x64 build supported by Windows 11 on Arm.
@@ -255,21 +246,8 @@ function applyPackage(link,arch){
  link.setAttribute("href",url);
  link.download=url.slice(url.lastIndexOf("/")+1);
 }
-function winNotice(arch,manual=false){
- const code=arch==="arm64"?"ARM64":"x64";
- const lang=document.documentElement.lang;
- const labels=lang==="en"?["Windows 11 Preview","Download ARM64 instead"]:lang==="zh-Hant"?["Windows 11 預覽版","另取 ARM64 版"]:["Windows 11 预览版","另取 ARM64 版"];
- winInfo.textContent=labels[0]+" · "+code+" · ZIP";
- winAlternate.hidden=manual||winDetected||arch==="arm64";
- winAlternate.textContent=labels[1];
- winNote.hidden=false;
- winNote.dataset.arch=arch;
- winNote.dataset.manual=String(manual);
-}
 const winResolution=Promise.race([windowsArchitecture(navigator.userAgentData),new Promise(resolve=>setTimeout(()=>resolve(null),750))]).then(arch=>{
- winDetected=arch!==null;
- winArch=arch||"x64";
- applyPackage(winButton,winArch);
+ applyPackage(winButton,arch||"x64");
  winReady=true;
 });
 winButton.addEventListener("click",event=>{
@@ -279,11 +257,8 @@ winButton.addEventListener("click",event=>{
      winRequested=true;
      winResolution.then(()=>{if(winRequested){winRequested=false;winButton.click()}});
    }
-   return;
  }
- winNotice(winArch);
 });
-winAlternate.addEventListener("click",()=>winNotice("arm64",true));
 
 // A tap keeps the detected build. Holding exposes two real download links;
 // releasing the original touch must never start either download.
@@ -353,7 +328,6 @@ picker.addEventListener("keydown",e=>{
 });
 for(const link of editions)link.addEventListener("click",()=>{
  winRequested=false;
- winNotice(link.dataset.arch,true);
 });
 const copy={
   "zh-Hans": {
@@ -659,7 +633,6 @@ function localize(){
  for(const item of langItems)item.setAttribute("aria-checked",String(item.lang===lang));
  $("faq").textContent=t.faq;
  $("win").textContent=t.win;
- if(!winNote.hidden)winNotice(winNote.dataset.arch,winNote.dataset.manual==="true");
  label($("platforms"),t.downloads);
  label($("macPlatform"),t.get);
  $("macPlatform").title=t.get+" · macOS 26+ · Apple silicon";
