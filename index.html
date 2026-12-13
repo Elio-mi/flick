@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Flick for Mac and Windows · App shortcuts, scrolling screenshots, annotations and pins.">
+<title>Flick for Mac and Windows</title>
+<link rel="icon" href="flick.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;scrollbar-gutter:stable;--ink:#171719;--dim:#68686d;--mist:#f3f3f5;--paper:#fff;--line:#00000012;--frame:min(88vw,930px);--radius:clamp(14px,1.55vw,23px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","PingFang TC",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,a{color:inherit;font:inherit;border:0;background:none;padding:0;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{appearance:none}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+svg{display:block;flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,p{margin:0}
+.row,.brand,.tabs{display:flex;align-items:center}
+.row{justify-content:space-between}
+.shell{width:min(1100px,88vw);margin-inline:auto}
+header{padding-block:25px}
+.brand{gap:9px;font-size:24px;font-weight:700;letter-spacing:-1px}
+.brand img{width:35px;height:35px;border-radius:26%;box-shadow:0 2px 6px #0001}
+.locale{position:relative;z-index:10;font-size:14px;font-weight:500}
+#lang{display:grid;grid-template-columns:18px 60px 14px;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:24px;background:var(--mist);transition:background .18s}
+#language{line-height:20px;text-align:center;white-space:nowrap}
+#lang svg{width:18px;height:18px}
+#lang svg:last-child{width:14px;height:14px;color:var(--dim)}
+#lang[aria-expanded=true]{background:#e9e9ec}
+#lang[aria-expanded=true] svg:last-child{transform:scaleY(-1)}
+#languages{position:absolute;right:0;top:calc(100% + 8px);width:min(170px,88vw);padding:5px;background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 36px #0a12201a,0 2px 6px #0a122009;transform-origin:top right}
+#languages button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;height:39px;line-height:20px;border-radius:11px;font-weight:450}
+#languages button[aria-checked=true]{font-weight:600;background:var(--mist)}
+#languages button[aria-checked=true]::after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translate(-2px,-1px) rotate(45deg)}
+#languages button:focus-visible{outline:2px solid var(--dim);outline-offset:-2px}
+@media(hover:hover){#lang:hover{background:#e9e9ec}#languages button:hover{background:var(--mist)}}
+@media(prefers-reduced-motion:no-preference){#languages:not([hidden]){animation:revealLanguages .15s ease-out}}
+@keyframes revealLanguages{from{opacity:0;transform:translateY(-3px) scale(.98)}}
+main{width:var(--frame);margin:0 auto}
+h1{display:grid;place-items:center;font-size:clamp(34px,4vw,56px);line-height:1.25;letter-spacing:-.046em;font-weight:670;text-align:center;margin:clamp(21px,3vw,55px) 0 clamp(27px,3vw,46px)}
+h1 span{grid-area:1/1;display:block;transition:opacity .34s,transform .46s cubic-bezier(.2,.7,.25,1);white-space:nowrap}
+h1 span[aria-hidden=true]{opacity:0;transform:translateY(5px)}
+h1 kbd{display:inline-grid;place-items:center;font-family:inherit;font-weight:520;font-size:.85em;width:1.41em;height:1.29em;vertical-align:.06em;letter-spacing:0;margin-inline:.13em .08em;border-radius:.28em;background:linear-gradient(170deg,#fff,#f1f1f3);color:#202023;border:1px solid #d6d6da;box-shadow:0 .06em 0 #d5d5d9,0 .14em .28em #0000000d,inset 0 0 .04em white}
+.screen{width:100%;position:relative;aspect-ratio:8/5;isolation:isolate;border-radius:var(--radius);box-shadow:0 32px 60px -32px #16253940,0 6px 20px #0a223010,0 0 0 1px #0a223012;overflow:hidden;background:var(--mist)}
+.screen:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:8;border-radius:inherit;box-shadow:inset 0 0 0 1px #0a26300a}
+.layer,.layer video,.layer img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.layer{pointer-events:none;opacity:0}
+.layer.front{opacity:1;z-index:2;transition:opacity .48s cubic-bezier(.25,.1,.25,1)}
+.layer.back{opacity:1;z-index:1}
+.layer video{object-fit:contain}.layer img{z-index:1}
+.layer.ready img{visibility:hidden}
+.screen{cursor:pointer;touch-action:pan-y pinch-zoom}
+.toggle{position:absolute;right:2.15%;bottom:3.45%;width:clamp(34px,5.05%,48px);aspect-ratio:1;z-index:4;display:grid;place-items:center;color:#606065;border-radius:50%;background:rgb(250 250 252 / .88);-webkit-backdrop-filter:blur(16px) saturate(.7);backdrop-filter:blur(16px) saturate(.7);box-shadow:inset 0 1px 0 #ffffffa6,0 1px 4px #0000000a;transition:background .22s,color .22s,transform .23s}
+.toggle svg{position:absolute;pointer-events:none}
+.ring{height:100%;width:100%;transform:rotate(-90deg);stroke-width:2.65}
+.track{stroke:#d1d1d6}
+#meter{stroke:#646468}
+.mark{width:100%;height:100%;fill:currentColor;stroke:none}
+.mark g{transform-origin:22px 22px;transition:opacity .16s,transform .23s cubic-bezier(.18,.8,.22,1)}
+.playing .play,.toggle:not(.playing) .pause{opacity:0;transform:scale(.7)}
+@media(hover:hover){.toggle:hover{color:#2a2a2e;transform:scale(1.045)}}
+.toggle:active{transform:scale(.93)}
+.tabs{width:fit-content;max-width:100%;margin:clamp(24px,2.4vw,36px) auto 0;background:var(--mist);border-radius:50px;padding:4px;position:relative}
+.choice{position:relative;font-size:15px;line-height:1.4;font-weight:530;color:var(--dim);padding:10px clamp(15px,1.55vw,23px);border-radius:40px;transition:color .22s;white-space:nowrap}
+.choice[aria-pressed=true]{color:var(--ink)}
+.selection{position:absolute;left:0;top:4px;bottom:4px;border-radius:40px;background:var(--paper);box-shadow:0 1px 4px #13182217,0 0 0 1px #00000006;pointer-events:none;transition:transform .4s cubic-bezier(.22,.75,.25,1),width .4s cubic-bezier(.22,.75,.25,1)}
+footer{text-align:center;padding-top:36px;padding-bottom:20px;color:var(--dim);font-size:12px}
+
+@media(hover:hover){.choice:hover{color:var(--ink)}.toggle:hover{background:white}}
+
+#help{width:var(--frame);margin:clamp(60px,7vw,105px) auto 0}
+#faq{font-size:clamp(25px,2.2vw,34px);letter-spacing:-.045em;line-height:1.3;margin:0 0 22px}
+#answers{border-bottom:1px solid var(--line)}
+#answers summary{padding:17px 0;font-size:clamp(15px,1.2vw,17px)}
+#answers details{padding:0}
+#answers p{padding:0;margin:0 36px 18px 0;font-size:15px;max-width:48em}
+#answers .credit{font-size:12px}
+#answers summary::after{content:"";display:block;flex:none;width:17px;height:17px;margin-right:4px;background:linear-gradient(currentColor,currentColor) center / 100% 1.6px no-repeat,linear-gradient(currentColor,currentColor) center / 1.6px 100% no-repeat;transition:transform .22s;color:var(--dim)}
+#answers details[open] summary::after{transform:rotate(45deg)}
+@media(max-width:550px){
+ #help{width:88vw}
+ #answers p{margin-right:6px;font-size:14px}
+}
+
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none;font-weight:550}
+summary::-webkit-details-marker{display:none}
+
+details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
+.credit{padding:10px 25px 24px;font-size:12px;color:var(--dim)}
+.credit a{text-decoration:underline}
+#win{white-space:nowrap}
+#win::before{content:" · ";white-space:pre}
+@media(max-width:480px){#win{display:block;margin-top:4px}#win::before{content:none}}
+/* Match the visible stitch to the frames in the recorded Mac walkthrough. */
+.movieStrip{position:absolute;top:14%;right:3%;width:17.4%;background:url("media/scroll.jpg") top center / 100% auto no-repeat;border-radius:4%;box-shadow:0 3px 18px #0006,0 0 0 1px #fffd;pointer-events:none}
+
+@media(min-width:721px) and (max-height:980px){
+ :root{--frame:min(86vw,880px)}
+ header{padding:19px 0}
+ h1{margin:14px 0 32px;font-size:clamp(36px,3.7vw,49px)}
+ .tabs{margin-top:28px}footer{padding-top:41px}
+}
+@media(min-width:721px) and (max-height:860px){
+ :root{--frame:min(86vw,790px)}
+ h1{margin:10px 0 26px;font-size:42px}
+ footer{padding-top:30px}
+}
+@media(min-width:721px) and (max-height:755px){
+ :root{--frame:min(84vw,690px)}
+ header{padding:14px 0}
+ h1{font-size:37px;margin:5px 0 23px}.tabs{margin-top:21px}
+}
+@media(max-width:720px){
+ :root{--frame:92vw}
+ .shell{width:90vw}
+ header{padding:18px 0}
+ .brand{font-size:21px;gap:7px}.brand img{width:31px;height:31px}
+ #lang{font-size:13px;height:40px;grid-template-columns:18px 56px 14px}
+ #languages button{height:44px}
+ h1{font-size:clamp(26px,7.7vw,39px);margin:36px 0 30px}
+ .tabs{margin-top:23px}
+ .choice{font-size:14px;line-height:20px;padding:9px 14px}
+ footer{padding-top:43px;font-size:11px}
+
+}
+@media(max-width:530px){
+ h1{min-height:1.25em}
+ .choice{padding-inline:clamp(13px,4.65vw,21px)}
+ :lang(en) .choice{font-size:13px;padding-inline:clamp(9px,3.4vw,16px)}
+ :lang(en) h1 span{font-size:7vw}
+}
+@media(max-width:365px){:lang(en) .choice{font-size:12px;padding-inline:9px}.choice{font-size:13px;padding-inline:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+.platforms{--disc:clamp(110px,15vw,132px);display:flex;align-items:center;justify-content:center;gap:clamp(22px,3vw,34px);margin:clamp(36px,5.2vw,66px) auto 0}
+.platform{width:var(--disc);height:var(--disc);border-radius:50%;background:var(--mist);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--disc)*.065);font-weight:530;font-size:clamp(14px,1.5vw,16px);line-height:1.2;letter-spacing:-.015em;transition:transform .18s ease,background .2s ease}
+.platform svg{width:calc(var(--disc)*.288);height:calc(var(--disc)*.288);stroke:none;fill:currentColor}
+
+@media(hover:hover){.platform:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--mist),currentColor 4%)}}
+.platform:active{transform:scale(.97)}
+
+.download-note{font-size:13px;color:var(--dim);text-align:center;line-height:1.6;margin:14px auto 0}.download-note a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;margin-left:10px}
+#help{margin-top:clamp(44px,5.5vw,78px)}
+@media(max-width:470px){
+ .platforms{--disc:clamp(94px,27.5vw,110px);gap:22px;margin-top:30px}
+}
+@media(max-width:290px){.platforms{--disc:82px;gap:12px}.platform{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="shell row">
+ <a class="brand" href="./index.html"><img src="flick.svg" alt="">Flick</a>
+ <div class="locale">
+  <button id="lang" aria-haspopup="menu" aria-controls="languages" aria-expanded="false">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></svg>
+   <span id="language">简体中文</span>
+   <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg>
+  </button>
+  <div id="languages" role="menu" aria-labelledby="lang" hidden>
+   <button role="menuitemradio" tabindex="-1" lang="zh-Hans">简体中文</button>
+   <button role="menuitemradio" tabindex="-1" lang="zh-Hant">繁體中文</button>
+   <button role="menuitemradio" tabindex="-1" lang="en">English</button>
+  </div>
+ </div>
+</header>
+<main id="gallery">
+ <h1 id="headline"></h1>
+ <div id="screen" class="screen">
+  <button class="toggle" id="toggle" aria-label="播放"><svg viewBox="0 0 44 44" class="ring"><circle class="track" cx="22" cy="22" r="20.35"/><circle id="meter" cx="22" cy="22" r="20.35" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><svg viewBox="0 0 44 44" class="mark"><g class="pause"><rect x="14.8" y="14" width="5.4" height="16" rx="1.75"/><rect x="23.8" y="14" width="5.4" height="16" rx="1.75"/></g><g class="play"><path d="M16.2 14.9Q16.2 12 18.8 13.5L31 20.6Q33.3 22 31 23.4L18.8 30.5Q16.2 32 16.2 29.1Z"/></g></svg></button>
+ </div>
+ <div id="tabs" class="tabs"><div class="selection" aria-hidden="true"></div></div>
+</main>
+<nav class="platforms" id="platforms" aria-label="下载 Flick">
+ <a class="platform" id="macPlatform" aria-label="下载 Mac 版" href="https://github.com/Elio-mi/flick/releases/download/v1.2.4/Flick-v1.2.4.dmg">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.8 1.1a8 8 0 0 1-1.85 5.25A6.85 6.85 0 0 1 15 8.9c-.24-1.83.61-3.85 1.9-5.24C18.18 2.22 20.08 1.25 21.8 1.1ZM26.83 10.9a6.87 6.87 0 0 0-3.78 6.13c0 3.13 1.98 5.5 4.7 6.6a17.3 17.3 0 0 1-2.3 4.09c-1.45 2.07-2.84 3.95-5.02 3.95-1.84 0-2.87-1.28-5.11-1.28-2.31 0-3.55 1.28-5.21 1.28-2.11 0-3.62-1.98-5.15-4.18C1.46 22.27.21 14.7 3.88 10.53c1.56-1.8 3.66-2.76 5.91-2.76 2.03 0 3.9 1.39 5.2 1.39 1.26 0 3.74-1.58 6.04-1.58 2.44 0 4.41 1.13 5.8 3.32Z" transform="translate(1 -.4) scale(.98)"/></svg>
+  <span>macOS</span>
+ </a>
+ <a id="winPlatform" class="platform" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.0-preview/Flick-win-x64.zip" download="Flick-win-x64.zip" aria-label="下载 Windows 11 预览版">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 2.5H15v12.4H2.5zM17 2.5h12.5v12.4H17zM2.5 17H15v12.5H2.5zM17 17h12.5v12.5H17z"/></svg>
+  <span>Windows</span>
+ </a>
+</nav>
+<p class="download-note" id="downloadNote" role="status" hidden><span id="packageInfo"></span><a id="winAlternate" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.0-preview/Flick-win-arm64.zip" download="Flick-win-arm64.zip" hidden>ARM64</a></p>
+<section id="help" aria-labelledby="faq">
+ <h2 id="faq"></h2>
+ <div id="answers"></div>
+</section>
+<footer class="shell">macOS 26+ · Apple silicon · v1.2.4<span id="win">Windows 11 · 0.1.0 预览版</span></footer>
+<template id="credits"><p class="credit"><span id="credit"></span>
+ <a href="https://www.nationalgeographic.com/" target="_blank" rel="noopener">National Geographic</a> ·
+ GitHub ·
+ <a href="https://www.youtube.com/@NatGeo/videos" target="_blank" rel="noopener">YouTube</a>
+</p></template>
+<script>
+"use strict";
+
+const winButton=document.getElementById("winPlatform");
+const winNote=document.getElementById("downloadNote");
+const winAlternate=document.getElementById("winAlternate");
+const winInfo=document.getElementById("packageInfo");
+const winPackages={x64:winButton.getAttribute("href"),arm64:winAlternate.getAttribute("href")};
+let winArch="x64", winDetected=false, winReady=false, winRequested=false;
+
+// Static hosting needs no custom headers. Only read CPU hints on Windows.
+// Missing or withheld hints fall back to the x64 build supported by Windows 11 on Arm.
+async function windowsArchitecture(hints){
+ if(!hints || hints.platform!=="Windows" || typeof hints.getHighEntropyValues!=="function")return null;
+ try{
+  const {architecture,bitness}=await hints.getHighEntropyValues(["architecture","bitness"]);
+  if(bitness==="64" && architecture==="arm")return "arm64";
+  if(bitness==="64" && architecture==="x86")return "x64";
+ }catch{}
+ return null;
+}
+function applyPackage(link,arch){
+ const url=winPackages[arch];
+ link.setAttribute("href",url);
+ link.download=url.slice(url.lastIndexOf("/")+1);
+}
+function winNotice(arch){
+ const code=arch==="arm64"?"ARM64":"x64";
+ const lang=document.documentElement.lang;
+ const labels=lang==="en"?["Windows 11 Preview","Download ARM64 instead"]:lang==="zh-Hant"?["Windows 11 預覽版","另取 ARM64 版"]:["Windows 11 预览版","另取 ARM64 版"];
+ winInfo.textContent=labels[0]+" · "+code+" · ZIP";
+ winAlternate.hidden=winDetected||arch==="arm64";
+ winAlternate.textContent=labels[1];
+ winNote.hidden=false;
+ winNote.dataset.arch=arch;
+}
+const winResolution=Promise.race([windowsArchitecture(navigator.userAgentData),new Promise(resolve=>setTimeout(()=>resolve(null),750))]).then(arch=>{
+ winDetected=arch!==null;
+ winArch=arch||"x64";
+ applyPackage(winButton,winArch);
+ winReady=true;
+});
+winButton.addEventListener("click",event=>{
+ if(!winReady){
+   event.preventDefault();
+   if(!winRequested){
+     winRequested=true;
+     winResolution.then(()=>{winRequested=false;winButton.click()});
+   }
+   return;
+ }
+ winNotice(winArch);
+});
+winAlternate.addEventListener("click",()=>winNotice("arm64"));
+const copy={
+  "zh-Hans": {
+    "headline": "切换应用，顺手截图",
+    "pitch": "用 Flick 在 Mac 和 Windows 上切换应用、截长图，或把标好的图片贴在屏幕上。",
+    "get": "下载 Mac 版",
+    "faq": "开始使用 Flick",
+    "credit": "模拟演示，网页画面来自",
+    "lang": "语言",
+    "play": "播放",
+    "pause": "暂停",
+    "cards": [
+      [
+        "快捷键",
+        "按住 ⌥，一键切换",
+        "⌥T 切到终端，⌥C 切到 Cursor Agent，⌥G 打开 GitHub，⌥Y 打开 YouTube。"
+      ],
+      [
+        "长截图",
+        "滚过几屏，截成一张",
+        "框选网页，慢慢向下滚动。Flick 会自动拼接重叠的画面，点「完成」就能预览。"
+      ],
+      [
+        "标注",
+        "画个箭头，标出重点",
+        "给湖面上的小船画个箭头，写下说明。手绘和正式两种风格，随时切换。"
+      ],
+      [
+        "贴图",
+        "把截图贴在手边",
+        "在截图工具栏按 ⌘P 贴到屏幕上。缩小一点，拖到旁边，边看边记。"
+      ]
+    ],
+    "questions": [
+      [
+        "可以给哪些操作设快捷键？",
+        "你可以给应用、网页、文件夹、macOS 快捷指令和 Shell 命令绑定按键。Windows 也支持 PowerShell 命令。这里演示的是 Mac 上的自定义按键。⌥T 切到终端，⌥C 切到 Cursor Agent，⌥G 打开 GitHub，⌥Y 打开 YouTube。"
+      ],
+      [
+        "怎样截出一张干净的长图？",
+        "框选滚动区域，避开固定导航和视频。在框里缓慢往下滚，或点「自动」后把指针移回框内。完成后可以复制、保存或贴图。"
+      ],
+      [
+        "如何安装 Mac 版？需要哪些权限？",
+        "在搭载 Apple 芯片、运行 macOS 26 或更新系统的 Mac 上打开 DMG，把 Flick 拖到「应用程序」。全局快捷键和自动滚动需要辅助功能权限，截图需要屏幕录制权限。"
+      ],
+      [
+        "如何在 Windows 上开始使用？",
+        "点击 Windows 下载，完整解压 ZIP 后打开 Flick.exe，无需另装 .NET。预览版尚未签名，系统可能提示发布者未知。按住 Ctrl + Alt 打开启动条，按 Ctrl + Shift + X 截图，框选后按 Ctrl + L 开始长截图。"
+      ]
+    ],
+    "win": "Windows 11 · 0.1.0 预览版",
+    "downloads": "下载 Flick",
+    "winDownload": "下载 Windows 11 预览版"
+  },
+  "zh-Hant": {
+    "headline": "切換 App，隨手截圖",
+    "pitch": "用 Flick 在 Mac 和 Windows 上切換 App、擷取長圖，或把標註好的圖片釘在螢幕上。",
+    "get": "下載 Mac 版",
+    "faq": "開始使用 Flick",
+    "credit": "模擬示範，網頁畫面來自",
+    "lang": "語言",
+    "play": "播放",
+    "pause": "暫停",
+    "cards": [
+      [
+        "快捷鍵",
+        "按住 ⌥，一鍵切換",
+        "⌥T 切換到終端機，⌥C 切換到 Cursor Agent，⌥G 開啟 GitHub，⌥Y 開啟 YouTube。"
+      ],
+      [
+        "長截圖",
+        "捲過幾頁，截成一張",
+        "框選網頁，慢慢往下捲動。Flick 會自動拼接重疊的畫面，按「完成」就能預覽。"
+      ],
+      [
+        "標註",
+        "畫個箭頭，標出重點",
+        "替湖面上的小船畫個箭頭，加上說明。手繪與正式風格，隨時切換。"
+      ],
+      [
+        "釘選",
+        "把截圖釘在手邊",
+        "在截圖工具列按 ⌘P，把圖片釘在螢幕上。縮小一點，拖到旁邊，邊看邊記。"
+      ]
+    ],
+    "questions": [
+      [
+        "哪些操作可以設定快捷鍵？",
+        "你可以為 App、網頁、檔案夾、macOS 捷徑和 Shell 指令設定快捷鍵。Windows 也支援 PowerShell 命令。這裡示範的是 Mac 上的自訂按鍵。⌥T 切換到終端機，⌥C 切換到 Cursor Agent，⌥G 開啟 GitHub，⌥Y 開啟 YouTube。"
+      ],
+      [
+        "如何擷取一張乾淨的長圖？",
+        "框選捲動區域，避開固定導覽列與影片。在框內緩慢往下捲，或按「自動」後把指標移回框內。完成後可拷貝、儲存或釘選。"
+      ],
+      [
+        "如何安裝 Mac 版？需要哪些權限？",
+        "在搭載 Apple 晶片、執行 macOS 26 或更新版本的 Mac 上打開 DMG，將 Flick 拖到「應用程式」。全域快捷鍵與自動捲動需要輔助使用權限，截圖需要螢幕錄製權限。"
+      ],
+      [
+        "如何在 Windows 上開始使用？",
+        "點選 Windows 下載，完整解壓縮 ZIP 後開啟 Flick.exe，無需另裝 .NET。預覽版尚未簽署，系統可能提示發行者不明。按住 Ctrl + Alt 開啟啟動列，按 Ctrl + Shift + X 截圖，框選後按 Ctrl + L 開始擷取長圖。"
+      ]
+    ],
+    "win": "Windows 11 · 0.1.0 預覽版",
+    "downloads": "下載 Flick",
+    "winDownload": "下載 Windows 11 預覽版"
+  },
+  "en": {
+    "headline": "Switch apps and take screenshots",
+    "pitch": "Switch apps, capture scrolling pages and pin annotated screenshots on Mac and Windows.",
+    "get": "Download for Mac",
+    "faq": "Getting started with Flick",
+    "credit": "Simulated workflow with pages from",
+    "lang": "Language",
+    "play": "Play",
+    "pause": "Pause",
+    "cards": [
+      [
+        "Shortcuts",
+        "Hold ⌥ to switch apps",
+        "⌥T switches to Terminal, ⌥C to Cursor Agent, ⌥G opens GitHub and ⌥Y opens YouTube."
+      ],
+      [
+        "Scroll",
+        "One long screenshot",
+        "Select part of a page and scroll down slowly. Flick stitches the overlapping frames together. Click Done to preview."
+      ],
+      [
+        "Annotate",
+        "Point out what matters",
+        "Add an arrow and a label to the boat on the lake. Switch between a sketch and a clean, formal style."
+      ],
+      [
+        "Pin",
+        "Keep a screenshot in sight",
+        "Press ⌘P in the capture toolbar to pin the image. Shrink it and move it next to your notes."
+      ]
+    ],
+    "questions": [
+      [
+        "What can I assign to a shortcut?",
+        "Assign keys to apps, websites, folders, macOS Shortcuts or shell commands. Windows also supports PowerShell commands. The demo uses custom Mac shortcuts. ⌥T switches to Terminal, ⌥C to Cursor Agent, ⌥G opens GitHub and ⌥Y opens YouTube."
+      ],
+      [
+        "How do I get a clean scrolling capture?",
+        "Select the scrolling area, leaving out sticky headers and videos. Scroll slowly or click Auto and move the pointer inside the frame. Then copy, save or pin your capture."
+      ],
+      [
+        "How do I install Flick on Mac and what permissions does it need?",
+        "Open the DMG on an Apple silicon Mac running macOS 26 or later and drag Flick to Applications. Global shortcuts and automatic scrolling use Accessibility access. Screenshots require Screen Recording permission."
+      ],
+      [
+        "How do I get started on Windows?",
+        "Click Windows, extract the entire ZIP and open Flick.exe. No separate .NET installation is needed. This preview is unsigned, so Windows may show an unknown publisher warning. Hold Ctrl + Alt for the launcher. Press Ctrl + Shift + X to capture, select an area and press Ctrl + L to start a scrolling screenshot."
+      ]
+    ],
+    "win": "Windows 11 · 0.1.0 Preview",
+    "downloads": "Download Flick",
+    "winDownload": "Download Windows 11 Preview"
+  }
+};
+const $=id=>document.getElementById(id);
+const label=(el,value)=>el.setAttribute("aria-label",value);
+const pressed=(el,value)=>el.setAttribute("aria-pressed",String(value));
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function detect(){
+  try{const val=localStorage.getItem("flick.language");if(Object.hasOwn(copy,val))return val}catch{}
+  for(const item of navigator.languages||[navigator.language]){
+    if(/^en\b/i.test(item))return "en";
+    if(/^(zh|yue)\b/i.test(item))return /Hant|TW|HK|MO|^yue/i.test(item)?"zh-Hant":"zh-Hans";
+  }
+  return "en";
+}
+let lang=detect(),t=copy[lang],active=0,visible=true;
+let wantsPlay=!reduced.matches&&!navigator.connection?.saveData;
+let anim=0,swipe=null,fade=0,sequence=0;
+const clips=["launcher","scroll","capture","pin"];
+const posters=["hud","scroll-crop","marked","end"];
+const asset=name=>"media/"+lang+"-"+name+".jpg";
+const getVideo=i=>"media/"+lang+"-"+clips[i]+".mp4";
+const gallery=$("gallery"),stage=$("screen"),toggle=$("toggle");
+const tabs=$("tabs"),selection=tabs.querySelector(".selection");
+const cards=clips.map((slug,i)=>{
+ const tab=document.createElement("button"),layer=document.createElement("div");
+ const video=document.createElement("video"),poster=document.createElement("img"),title=document.createElement("span");
+ tab.className="choice";
+ tab.onclick=()=>{if(i!==active)go(i,true)};
+ tabs.append(tab);
+ $("headline").append(title);
+ poster.alt="";poster.draggable=false;
+ layer.className="layer";
+ video.muted=true;video.defaultMuted=true;video.playsInline=true;
+ video.preload="none";video.tabIndex=-1;video.disablePictureInPicture=true;
+ layer.append(poster,video);
+ stage.insertBefore(layer,toggle);
+ video.addEventListener("playing",()=>{
+   if(i!==active||!mayPlay()){video.pause();return}
+   layer.classList.add("ready");refresh();warmNext();
+ });
+ video.addEventListener("seeked",()=>{if(i===active&&video.readyState>=2)layer.classList.add("ready")});
+ video.addEventListener("pause",()=>{if(i===active)refresh()});
+ video.addEventListener("ended",()=>{
+   if(i!==active||!mayPlay())return;
+   if(reduced.matches){wantsPlay=false;refresh();return}
+   go((i+1)%cards.length,true);
+ });
+ video.addEventListener("error",()=>{
+   layer.classList.remove("ready");
+   if(i===active&&video.error){wantsPlay=false;refresh()}
+ });
+ return {tab,title,layer,poster,video};
+});
+function mayPlay(){return wantsPlay&&visible&&!document.hidden}
+function prepare(i){
+ const {poster,video,layer}=cards[i];
+ if(poster.getAttribute("src")!==asset(posters[i]))poster.src=asset(posters[i]);
+ if(video.getAttribute("src")!==getVideo(i)||video.error){
+   layer.classList.remove("ready");
+   video.preload="auto";video.src=getVideo(i);video.load();
+ }
+}
+function warmNext(){
+ if(navigator.connection?.saveData||reduced.matches)return;
+ const next=(active+1)%cards.length;
+ prepare(next);
+ const v=cards[next].video;
+ if(v.ended)v.currentTime=0;
+}
+function positionSelection(){
+ const button=cards[active].tab;
+ selection.style.width=button.offsetWidth+"px";
+ selection.style.transform="translate3d("+button.offsetLeft+"px,0,0)";
+}
+function progress(){
+ const v=cards[active].video;
+ syncStrip(v.currentTime);
+ const value=v.duration?Math.min(1,v.currentTime/v.duration):0;
+ $("meter").setAttribute("stroke-dashoffset",String(100*(1-value)));
+ if(!v.paused&&!v.ended&&mayPlay())anim=requestAnimationFrame(progress);
+}
+function refresh(){
+ const v=cards[active].video;
+ const running=!v.paused&&!v.ended&&mayPlay();
+ toggle.classList.toggle("playing",running);
+ label(toggle,running?t.pause:t.play);
+ cancelAnimationFrame(anim);progress();
+}
+function sync(){
+ const generation=++sequence,v=cards[active].video;
+ if(!mayPlay()){
+   v.pause();refresh();return
+ }
+ if(v.ended&&!reduced.matches){go((active+1)%cards.length,true);return}
+ if(v.ended)v.currentTime=0;
+ if(v.error)prepare(active);
+ v.muted=true;
+ v.play().catch(err=>{
+   if(generation===sequence&&err.name!=="AbortError"){wantsPlay=false;refresh()}
+ });
+ refresh();
+}
+function playPause(){
+ const v=cards[active].video;
+ wantsPlay=v.paused||v.ended;
+ if(v.ended)v.currentTime=0;
+ sync();
+}
+toggle.onclick=playPause;
+stage.addEventListener("click",e=>{if(!toggle.contains(e.target))playPause()});
+function go(i,autoplay){
+ const previous=cards[active],c=cards[i],different=c!==previous;
+ clearTimeout(fade);
+ active=i;
+ wantsPlay=autoplay;
+ if(different)previous.video.pause();
+ prepare(i);
+ if(c.video.currentTime>0||c.video.ended){
+   c.layer.classList.remove("ready");c.video.currentTime=0;
+ }
+ cards.forEach((item,j)=>{
+   const chosen=i===j;
+   item.layer.classList.toggle("back",different&&item===previous);
+   item.layer.classList.toggle("front",chosen);
+   item.layer.setAttribute("aria-hidden",String(!chosen));
+   item.title.setAttribute("aria-hidden",String(!chosen));
+   pressed(item.tab,chosen);
+ });
+ if(different)fade=setTimeout(()=>previous.layer.classList.remove("back"),reduced.matches?0:560);
+ positionSelection();sync();
+}
+const langButton=$("lang"),langMenu=$("languages"),langItems=Array.from(langMenu.children);
+function localize(){
+ t=copy[lang];document.documentElement.lang=lang;
+ document.title="Flick for Mac and Windows · "+t.headline;
+ document.querySelector('meta[name="description"]').content=t.pitch;
+ const name=langItems.find(item=>item.lang===lang).textContent;
+ $("language").textContent=name;
+ label(langButton,t.lang+" · "+name);
+ for(const item of langItems)item.setAttribute("aria-checked",String(item.lang===lang));
+ $("faq").textContent=t.faq;
+ $("win").textContent=t.win;
+ if(!winNote.hidden)winNotice(winNote.dataset.arch);
+ label($("platforms"),t.downloads);
+ label($("macPlatform"),t.get);
+ $("macPlatform").title=t.get+" · macOS 26+ · Apple silicon";
+ label(winButton,t.winDownload);
+ winButton.title=t.winDownload;
+ const openRows=Array.from($("answers").children,d=>d.open);
+ $("answers").innerHTML=t.questions.map(([q,a],i)=>"<details"+(openRows[i]?" open":"")+"><summary>"+q+"</summary><p>"+a+"</p></details>").join("");
+ $("answers").firstElementChild.append($("credits").content.cloneNode(true));
+ $("credit").textContent=t.credit;
+ cards.forEach((c,i)=>{
+   c.tab.textContent=t.cards[i][0];
+   c.title.innerHTML=t.cards[i][1].replace("⌥","<kbd>⌥</kbd>");
+   label(c.video,t.cards[i][2]);
+ });
+ go(active,wantsPlay);
+}
+function openLanguages(item){
+ langMenu.hidden=false;
+ langButton.setAttribute("aria-expanded","true");
+ item.focus({preventScroll:true});
+}
+function closeLanguages(restoreFocus=false){
+ langMenu.hidden=true;
+ langButton.setAttribute("aria-expanded","false");
+ if(restoreFocus)langButton.focus({preventScroll:true});
+}
+langButton.onclick=()=>{
+ if(langMenu.hidden)openLanguages(langItems.find(item=>item.lang===lang));
+ else closeLanguages(true);
+};
+for(const item of langItems)item.onclick=()=>{
+ const changed=lang!==item.lang;
+ lang=item.lang;
+ try{localStorage.setItem("flick.language",lang)}catch{}
+ if(changed)localize();
+ closeLanguages(true);
+};
+const locale=langButton.parentElement;
+locale.onkeydown=e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ const index=langItems.indexOf(e.target),n=langItems.length;
+ if(e.key==="ArrowDown")openLanguages(langItems[(index+1)%n]);
+ else if(e.key==="ArrowUp")openLanguages(langItems[index>0?index-1:n-1]);
+ else if(langMenu.hidden)return;
+ else if(e.key==="Home")openLanguages(langItems[0]);
+ else if(e.key==="End")openLanguages(langItems[n-1]);
+ else if(e.key==="Escape")closeLanguages(true);
+ else if(e.key==="Tab"){closeLanguages(true);return}
+ else return;
+ e.preventDefault();
+};
+function dismissLanguages(e){
+ if(!langMenu.hidden&&!locale.contains(e.target))closeLanguages();
+}
+document.addEventListener("pointerdown",dismissLanguages);
+document.addEventListener("focusin",dismissLanguages);
+window.addEventListener("blur",()=>closeLanguages());
+window.addEventListener("resize",positionSelection);
+if("ResizeObserver" in window)new ResizeObserver(positionSelection).observe(tabs);
+stage.addEventListener("touchstart",e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
+stage.addEventListener("touchend",e=>{
+ if(!swipe)return;
+ const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
+ if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))go((active+(dx<0?1:-1)+cards.length)%cards.length,true);
+ swipe=null;
+},{passive:true});
+document.addEventListener("visibilitychange",sync);
+reduced.addEventListener("change",()=>{if(reduced.matches){wantsPlay=false;sync()}});
+if("IntersectionObserver" in window)new IntersectionObserver(entries=>{
+ const inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.1;
+ if(visible!==inView){visible=inView;sync()}
+},{threshold:.1}).observe(stage);
+// All three recordings use the same three scrolls. Interpolate the measured
+// height in the clip, including its pauses, so seeks and replay stay in sync.
+const scrollCue=[[3.6,732],[4,826],[4.3,1015],[4.9,1485],[5.4,1815],[5.7,1909],[6,1909],[6.2,1956],[6.5,2129],[6.9,2427],[7.2,2568],[7.4,2568],[7.6,2600],[7.9,2757],[8.4,3086],[8.7,3212]];
+const movieStrip=document.createElement("div");
+movieStrip.className="movieStrip";
+cards[1].layer.append(movieStrip);
+movieStrip.hidden=true;
+function syncStrip(time){
+ movieStrip.hidden=active!==1||time<3.15||time>=9.85;
+ if(movieStrip.hidden)return;
+ let height=732;
+ for(let i=1;i<scrollCue.length;i++){
+   const [start,a]=scrollCue[i-1],[end,b]=scrollCue[i];
+   height=a+(b-a)*Math.max(0,Math.min(1,(time-start)/(end-start)));
+   if(time<end)break;
+ }
+ movieStrip.style.height=height/1568*17.4*1.6+"%";
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.defaultPrevented||e.isComposing)return;
+ const inside=gallery.contains(e.target);
+ if(inside&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){
+   e.preventDefault();go((active+(e.key==="ArrowRight"?1:-1)+cards.length)%cards.length,true);
+   cards[active].tab.focus({preventScroll:true});
+ }
+});
+localize();
+</script>
+</body>
+</html>
