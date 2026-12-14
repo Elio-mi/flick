@@ -190,21 +190,21 @@ details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
  <div id="tabs" class="tabs"><div class="selection" aria-hidden="true"></div></div>
 </main>
 <nav class="platforms" id="platforms" aria-label="下载 Flick">
- <a class="platform" id="macPlatform" aria-label="下载 Mac 版" href="https://github.com/Elio-mi/flick/releases/download/v1.2.6/Flick-v1.2.6.dmg">
+ <a class="platform" id="macPlatform" aria-label="下载 Mac 版" href="https://github.com/Elio-mi/flick/releases/download/v1.2.7/Flick-v1.2.7.dmg">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.8 1.1a8 8 0 0 1-1.85 5.25A6.85 6.85 0 0 1 15 8.9c-.24-1.83.61-3.85 1.9-5.24C18.18 2.22 20.08 1.25 21.8 1.1ZM26.83 10.9a6.87 6.87 0 0 0-3.78 6.13c0 3.13 1.98 5.5 4.7 6.6a17.3 17.3 0 0 1-2.3 4.09c-1.45 2.07-2.84 3.95-5.02 3.95-1.84 0-2.87-1.28-5.11-1.28-2.31 0-3.55 1.28-5.21 1.28-2.11 0-3.62-1.98-5.15-4.18C1.46 22.27.21 14.7 3.88 10.53c1.56-1.8 3.66-2.76 5.91-2.76 2.03 0 3.9 1.39 5.2 1.39 1.26 0 3.74-1.58 6.04-1.58 2.44 0 4.41 1.13 5.8 3.32Z" transform="translate(1 -.4) scale(.98)"/></svg>
   <span>macOS</span>
  </a>
  <div class="win-picker" id="winPicker" role="group" aria-label="Windows">
-  <a id="winPlatform" class="platform" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.3-preview/Flick-win-x64.zip" download="Flick-win-x64.zip" aria-label="下载 Windows 11 预览版">
+  <a id="winPlatform" class="platform" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.4-preview/Flick-win-x64.zip" download="Flick-win-x64.zip" aria-label="下载 Windows 11 预览版">
    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 2.5H15v12.4H2.5zM17 2.5h12.5v12.4H17zM2.5 17H15v12.5H2.5zM17 17h12.5v12.5H17z"/></svg>
    <span>Windows</span>
   </a>
   <div class="editions">
-   <a class="edition" data-arch="x64" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.3-preview/Flick-win-x64.zip" download="Flick-win-x64.zip" aria-label="Windows 11 · x64">
+   <a class="edition" data-arch="x64" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.4-preview/Flick-win-x64.zip" download="Flick-win-x64.zip" aria-label="Windows 11 · x64">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
     <span>x64</span>
    </a>
-   <a class="edition" data-arch="arm64" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.3-preview/Flick-win-arm64.zip" download="Flick-win-arm64.zip" aria-label="Windows 11 · ARM64">
+   <a class="edition" data-arch="arm64" href="https://github.com/Elio-mi/flick/releases/download/windows-v0.1.4-preview/Flick-win-arm64.zip" download="Flick-win-arm64.zip" aria-label="Windows 11 · ARM64">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
     <span>ARM64</span>
    </a>
@@ -215,7 +215,7 @@ details p{color:var(--dim);line-height:1.75;padding-top:9px;font-size:14px}
  <h2 id="faq"></h2>
  <div id="answers"></div>
 </section>
-<footer class="shell">macOS 26+ · Apple silicon · v1.2.6<span id="win">Windows 11 · 0.1.3 预览版</span></footer>
+<footer class="shell">macOS 26+ · Apple silicon · v1.2.7<span id="win">Windows 11 · 0.1.4 预览版</span></footer>
 <template id="credits"><p class="credit"><span id="credit"></span>
  <a href="https://www.nationalgeographic.com/" target="_blank" rel="noopener">National Geographic</a> ·
  GitHub ·
@@ -347,7 +347,7 @@ const copy={
       ],
       [
         "长截图",
-        "边滚动，边拼成长图",
+        "向上向下，截成一张",
         "框选网页后向下滚动，右侧的长图预览会随滚动实时增长。点「完成」查看整张长图。"
       ],
       [
@@ -367,8 +367,8 @@ const copy={
         "你可以给应用、网页、文件夹、macOS 快捷指令和 Shell 命令绑定按键。Windows 也支持 PowerShell 命令。这里演示的是 Mac 上的自定义按键。⌥T 切到终端，⌥C 切到 Cursor Agent，⌥G 打开 GitHub，⌥Y 打开 YouTube。"
       ],
       [
-        "怎么截长图？可以向上滚动吗？",
-        "当前下载版支持向下截取，向上截取还在测试中。框选聊天记录、网页或代码，点「长截图」，再向下滚动或开启自动滚动。如果预览停住，往回滚一点，再慢慢向下滚。点「完成」后可以裁剪、复制或保存。"
+        "长截图可以从页面中间开始吗？",
+        "可以。框选聊天记录、网页或代码，点「长截图」，先向上滚，再向下滚。预览会从两端延伸，已经截过的内容不会重复添加。想自动滚动，先点自动滚动按钮旁的箭头选方向。若提示未对齐，往回滚一点，再放慢速度继续。"
       ],
       [
         "如何安装 Mac 版？需要哪些权限？",
@@ -379,7 +379,7 @@ const copy={
         "点击 Windows 自动下载，悬停或长按可选择 x64 或 ARM64。完整解压 ZIP 后打开 Flick.exe，无需另装 .NET。预览版尚未签名，系统可能提示发布者未知。按住 Ctrl + Alt 打开启动条，按 Ctrl + Shift + X 截图，框选后按 Ctrl + L 开始长截图。"
       ]
     ],
-    "win": "Windows 11 · 0.1.3 预览版",
+    "win": "Windows 11 · 0.1.4 预览版",
     "downloads": "下载 Flick",
     "winDownload": "下载 Windows 11 预览版",
     "winHint": "轻点自动下载，长按可选择 x64 或 ARM64。"
@@ -401,7 +401,7 @@ const copy={
       ],
       [
         "長截圖",
-        "邊捲動，邊拼成長圖",
+        "往上往下，截成一張",
         "框選網頁後往下捲動，右側的長圖預覽會隨著捲動即時延伸。按「完成」查看整張長圖。"
       ],
       [
@@ -421,8 +421,8 @@ const copy={
         "你可以為 App、網頁、檔案夾、macOS 捷徑和 Shell 指令設定快捷鍵。Windows 也支援 PowerShell 命令。這裡示範的是 Mac 上的自訂按鍵。⌥T 切換到終端機，⌥C 切換到 Cursor Agent，⌥G 開啟 GitHub，⌥Y 開啟 YouTube。"
       ],
       [
-        "如何擷取長圖？可以往上捲動嗎？",
-        "目前提供下載的版本支援往下擷取，往上擷取仍在測試中。框選聊天記錄、網頁或程式碼，按「長截圖」，再往下捲動或開啟自動捲動。如果預覽停住，往回捲一點，再慢慢往下捲。按「完成」後可以裁切、拷貝或儲存。"
+        "長截圖可以從頁面中間開始嗎？",
+        "可以。框選聊天記錄、網頁或程式碼，按「長截圖」，先往上捲，再往下捲。預覽會從兩端延伸，已擷取的內容不會重複加入。想自動捲動，先按自動捲動按鈕旁的箭頭選擇方向。若畫面未對齊，往回捲一點，再放慢速度繼續。"
       ],
       [
         "如何安裝 Mac 版？需要哪些權限？",
@@ -433,7 +433,7 @@ const copy={
         "點選 Windows 自動下載，將指標移至按鈕上或長按可選擇 x64 或 ARM64。完整解壓縮 ZIP 後開啟 Flick.exe，無需另裝 .NET。預覽版尚未簽署，系統可能提示發行者不明。按住 Ctrl + Alt 開啟啟動列，按 Ctrl + Shift + X 截圖，框選後按 Ctrl + L 開始擷取長圖。"
       ]
     ],
-    "win": "Windows 11 · 0.1.3 預覽版",
+    "win": "Windows 11 · 0.1.4 預覽版",
     "downloads": "下載 Flick",
     "winDownload": "下載 Windows 11 預覽版",
     "winHint": "輕點自動下載，長按可選擇 x64 或 ARM64。"
@@ -455,7 +455,7 @@ const copy={
       ],
       [
         "Scroll",
-        "Capture as you scroll",
+        "Scroll either way",
         "Select part of a page and scroll down. The preview on the right grows as you scroll. Click Done to see the full screenshot."
       ],
       [
@@ -475,8 +475,8 @@ const copy={
         "Assign keys to apps, websites, folders, macOS Shortcuts or shell commands. Windows also supports PowerShell commands. The demo uses custom Mac shortcuts. ⌥T switches to Terminal, ⌥C to Cursor Agent, ⌥G opens GitHub and ⌥Y opens YouTube."
       ],
       [
-        "Can I scroll up while taking a screenshot?",
-        "The current downloads capture from top to bottom. Scrolling up is still in testing. Select a chat, web page or block of code, choose Scroll, then scroll down or use Auto. If the preview stops growing, scroll back a little and continue more slowly. Click Done to crop, copy or save."
+        "Can I start a scrolling screenshot in the middle of a page?",
+        "Yes. Select a chat, web page or block of code and choose Scroll. Scroll up, then back down. The preview grows at either end without adding the same content twice. For automatic scrolling, use the arrow next to Auto to pick a direction. If the frames don’t line up, scroll back a little and continue more slowly."
       ],
       [
         "How do I install Flick on Mac and what permissions does it need?",
@@ -487,7 +487,7 @@ const copy={
         "Click Windows for an automatic download. To choose x64 or ARM64, hover over the button or press and hold it on a touchscreen. Extract the entire ZIP and open Flick.exe. No separate .NET installation is needed. This preview is unsigned, so Windows may show an unknown publisher warning. Hold Ctrl + Alt for the launcher. Press Ctrl + Shift + X to capture, select an area and press Ctrl + L to start a scrolling screenshot."
       ]
     ],
-    "win": "Windows 11 · 0.1.3 Preview",
+    "win": "Windows 11 · 0.1.4 Preview",
     "downloads": "Download Flick",
     "winDownload": "Download Windows 11 Preview",
     "winHint": "Tap to download automatically, or press and hold to choose x64 or ARM64."
